@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Exams</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef2f7;
+            text-align: center;
+        }
+        .container {
+            margin: 50px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+            width: 70%;
+        }
+        h2 {
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .delete-btn {
+            color: red;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Created Exams</h2>
+     <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Date</th>
+                <th>Time Limit (mins)</th>
+                <th>Actions</th>
+                </tr>
+        </thead>
+        <tbody id="examTableBody">
+                <!-- Exams will be inserted dynamically -->
+         </tbody>
+        </table>
+        <a class="back-link" href="{{ url_for('admin_dashboard') }}">Back to Admin Dashboard</a>
+    </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        fetch('/api/get_exams')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const tableBody = document.getElementById('examTableBody');
+                    tableBody.innerHTML = ""; // Clear previous data
+
+                    data.exams.forEach(exam => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${exam.id}</td>
+                            <td>${exam.title}</td>
+                            <td>${exam.date}</td>
+                            <td>${exam.time_limit}</td>
+                            <td>
+    <a href="/edit_question/${exam.id}" class="btn btn-question">Edit Question</a>
+    <a href="/edit_exam/${exam.id}" class="btn btn-edit">Edit Exam</a>
+    <button class="delete-btn" onclick="deleteExam(${exam.id})">Delete</button>
+</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+
+                } else {
+                    alert('Failed to fetch exams: ' + data.message);
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    });
+
+    function deleteExam(examId) {
+        console.log('Attempting to delete exam with ID:', examId);
+        if (confirm("Are you sure you want to delete this exam?")) {
+            fetch(`/api/delete_exam/${examId}`, { method: 'DELETE' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        console.log('Exam deleted successfully:', examId);
+                        alert("Exam deleted successfully.");
+                        location.reload(); // Refresh page to update the list
+                    } else {
+                        console.error('Failed to delete exam:', data.message);
+                        alert("Failed to delete exam: " + data.message);
+                    }
+                })
+                .catch(error => console.error("Error:", error));
+        }
+    }
+</script>
+</body>
+</html>

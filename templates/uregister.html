@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamPro - Register</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Color System - Consistent with landing page */
+        :root {
+            --primary-dark: #1c3d56;
+            --primary-light: #2c8bc5;
+            --accent-red: #ff6b6b;
+            --accent-red-hover: #e05252;
+            --bg-light: #eef1f6;
+            --bg-white: #ffffff;
+            --text-dark: #333;
+            --text-light: #666;
+            --border-color: #ddd;
+            --shadow-sm: 0px 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0px 4px 12px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0px 8px 24px rgba(0, 0, 0, 0.15);
+            --border-radius: 12px;
+            --transition: 0.3s ease-in-out;
+            --focus-color: #2c8bc5;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Container */
+        .container {
+            background: var(--bg-white);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 450px;
+            animation: slideUp 0.4s ease-in-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Typography */
+        h2 {
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        /* Form Inputs */
+        input,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            outline: none;
+            transition: all var(--transition);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        input::placeholder {
+            color: #999;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--focus-color);
+            box-shadow: 0 0 0 3px rgba(44, 139, 197, 0.1);
+            background: rgba(44, 139, 197, 0.02);
+        }
+
+        input[type="file"] {
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+
+        /* Video Container */
+        .video-container {
+            background: var(--bg-light);
+            padding: 16px;
+            border-radius: 10px;
+            margin-top: 8px;
+            border: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            transition: all var(--transition);
+        }
+
+        .video-container:hover {
+            border-color: var(--primary-light);
+            background: rgba(44, 139, 197, 0.05);
+        }
+
+        #video {
+            width: 100%;
+            height: auto;
+            max-height: 180px;
+            border-radius: 8px;
+            background: #000;
+            object-fit: cover;
+        }
+
+        /* Buttons */
+        button {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            outline: none;
+        }
+
+        .capture-btn {
+            background: var(--primary-light);
+            color: white;
+            box-shadow: var(--shadow-md);
+            margin-top: 8px;
+        }
+
+        .capture-btn:hover {
+            background: #2375a8;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .capture-btn:active {
+            transform: translateY(0);
+        }
+
+        #registerBtn {
+            background: var(--accent-red);
+            color: white;
+            box-shadow: var(--shadow-md);
+            margin-top: 20px;
+            font-size: 1rem;
+            padding: 14px;
+        }
+
+        #registerBtn:hover {
+            background: var(--accent-red-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        #registerBtn:active {
+            transform: translateY(0);
+        }
+
+        #registerBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Messages */
+        .message {
+            margin-top: 16px;
+            font-size: 0.9rem;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        #message {
+            display: block;
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            font-size: 0.9rem;
+            color: var(--primary-light);
+            font-weight: 500;
+            margin-top: 12px;
+            text-align: center;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Login Link */
+        .login-link {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .login-link a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color var(--transition);
+        }
+
+        .login-link a:hover {
+            color: var(--accent-red);
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .divider span {
+            padding: 0 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            input,
+            select,
+            button {
+                padding: 11px 12px;
+                font-size: 0.9rem;
+            }
+
+            #video {
+                max-height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Create Account</h2>
+        <p class="subtitle">Join ExamPro and start taking secure exams</p>
+        
+        <form id="registrationForm">
+            <!-- Full Name -->
+            <label for="username">Full Name</label>
+            <input type="text" id="username" name="username" placeholder="Enter your full name" required>
+
+            <!-- Email -->
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+            <!-- Password -->
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+
+            <!-- User Type -->
+            <label for="userType">I am a</label>
+            <select id="userType" name="userType" required>
+                <option value="" disabled selected>Select your role</option>
+                <option value="student">Student</option>
+                <option value="proctor">Proctor</option>
+                <option value="admin">Administrator</option>
+            </select>
+
+            <!-- Face Capture -->
+            <label>Face Verification</label>
+            <div class="video-container">
+                <video id="video" autoplay playsinline></video>
+                <button type="button" id="capture" class="capture-btn">📸 Capture Face</button>
+            </div>
+            <canvas id="canvas" style="display:none;"></canvas>
+            <input type="hidden" id="faceData" name="faceData">
+
+            <!-- Document Upload -->
+            <label for="document">Upload ID Document</label>
+            <input type="file" id="document" name="document" accept="image/*" required>
+
+            <!-- Submit Button -->
+            <button type="submit" id="registerBtn">Register Now</button>
+            <p class="loading" id="loadingMessage">⏳ Creating your account...</p>
+
+            <!-- Message -->
+            <p id="message" class="message"></p>
+        </form>
+
+        <!-- Login Link -->
+        <p class="login-link">
+            Already have an account? <a href="{{ url_for('login') }}">Sign in here</a>
+        </p>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const video = document.getElementById("video");
+            const captureButton = document.getElementById("capture");
+            const canvas = document.getElementById("canvas");
+            const faceDataInput = document.getElementById("faceData");
+            const messageElement = document.getElementById("message");
+            const loadingElement = document.getElementById("loadingMessage");
+            const registerBtn = document.getElementById("registerBtn");
+
+            // Request webcam access
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+                .then(stream => {
+                    video.srcObject = stream;
+                })
+                .catch(err => {
+                    console.error("Webcam access denied!", err);
+                    messageElement.textContent = "⚠️ Webcam access denied. Please enable camera access.";
+                    messageElement.classList.add("error");
+                    captureButton.disabled = true;
+                });
+
+            // Capture face
+            captureButton.addEventListener("click", function (e) {
+                e.preventDefault();
+                const context = canvas.getContext("2d");
+                const maxWidth = 300;
+                const scale = maxWidth / video.videoWidth;
+                const newHeight = video.videoHeight * scale;
+
+                canvas.width = maxWidth;
+                canvas.height = newHeight;
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                faceDataInput.value = canvas.toDataURL("image/png", 0.7);
+                messageElement.textContent = "✅ Face captured successfully!";
+                messageElement.classList.remove("error");
+                messageElement.classList.add("success");
+            });
+
+            // Handle form submission
+            document.getElementById("registrationForm").addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                if (!faceDataInput.value) {
+                    messageElement.textContent = "❌ Please capture your face before registering.";
+                    messageElement.classList.add("error");
+                    return;
+                }
+
+                registerBtn.disabled = true;
+                loadingElement.classList.add("active");
+
+                const formData = new FormData(this);
+                fetch("/uregister", { method: "POST", body: formData })
+                    .then(response => response.json())
+                    .then(data => {
+                        loadingElement.classList.remove("active");
+                        if (data.success) {
+                            messageElement.textContent = "✅ " + data.message;
+                            messageElement.classList.remove("error");
+                            messageElement.classList.add("success");
+                            setTimeout(() => {
+                                window.location.href = "/login";
+                            }, 1500);
+                        } else {
+                            messageElement.textContent = "❌ " + data.message;
+                            messageElement.classList.add("error");
+                            registerBtn.disabled = false;
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        messageElement.textContent = "❌ An error occurred. Please try again.";
+                        messageElement.classList.add("error");
+                        loadingElement.classList.remove("active");
+                        registerBtn.disabled = false;
+                    });
+            });
+        });
+    </script>
+</body>
+</html>

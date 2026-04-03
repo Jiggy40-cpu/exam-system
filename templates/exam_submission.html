@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Results</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background-color: #eef2f7; /* Light blue-gray background */
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    margin: auto;
+    text-align: center;
+    border: 2px solid #007bff; /* Blue border */
+}
+
+h2 {
+    color: #007bff; /* Primary blue */
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.score {
+    font-size: 26px;
+    font-weight: bold;
+    color: #007bff; /* Blue text for score */
+    margin: 15px 0;
+    padding: 10px;
+    background-color: #f0f8ff; /* Light blue background */
+    border-radius: 8px;
+    display: inline-block;
+}
+
+.summary {
+    margin-top: 20px;
+}
+
+.summary p {
+    font-size: 18px;
+    margin: 8px 0;
+    color: #333;
+    font-weight: bold;
+}
+
+.summary span {
+    color: #007bff; /* Highlighted numbers */
+}
+
+.back-btn {
+    margin-top: 25px;
+    padding: 12px 15px;
+    background: #007bff; /* Blue button */
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    width: 100%;
+    transition: 0.3s ease;
+}
+
+.back-btn:hover {
+    background: #0056b3; /* Darker blue on hover */
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Exam Results</h2>
+        <div class="score" id="score">Loading...</div>
+        <div class="summary">
+            <p>✔️ Correct Answers: <span id="correctAnswers">-</span></p>
+            <p>❌ Wrong Answers: <span id="wrongAnswers">-</span></p>
+            <p>⏳ Pending Review: <span id="pendingReview">-</span></p>
+        </div>
+        <button class="back-btn" onclick="window.location.href='/student_dashboard';">Back to Dashboard</button>
+    </div>
+
+    <script>
+       document.addEventListener("DOMContentLoaded", function () {
+    const urlParams = new URLSearchParams(window.location.search);
+    const examId = urlParams.get("exam_id");
+
+    if (!examId) {
+        alert("Exam ID is missing! Please try again.");
+        return;
+    }
+
+    console.log(`Fetching results for Exam ID: ${examId}`);
+
+    fetch(`/api/get_exam_results/${examId}`)
+        .then(response => {
+            console.log("Raw response:", response);
+            return response.text();  // Get raw response text
+        })
+        .then(text => {
+            console.log("Response body:", text);
+            return JSON.parse(text);  // Convert to JSON
+        })
+        .then(data => {
+            if (data.success) {
+                document.getElementById("score").innerText = `Score: ${data.score}%`;
+                document.getElementById("correctAnswers").innerText = data.correct_answers;
+                document.getElementById("wrongAnswers").innerText = data.wrong_answers;
+                document.getElementById("pendingReview").innerText = data.pending_review;
+            } else {
+                alert("Error fetching results: " + data.message);
+            }
+        })
+        .catch(error => {
+            console.error("Error fetching exam results:", error);
+            alert("Something went wrong while fetching results.");
+        });
+});
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Instructions</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7fc;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 550px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .container:hover {
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2);
+            transform: translateY(-10px);
+        }
+        h2 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .instructions {
+            text-align: left;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        .instructions ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #555;
+        }
+        .system-check {
+            margin-top: 20px;
+            text-align: left;
+        }
+        button, .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-decoration: none;
+        }
+        button:hover, .btn:hover {
+            background-color: #0056b3;
+        }
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+        }
+        #checkResult {
+            font-size: 16px;
+            color: #28a745;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Exam Instructions</h2>
+        <div class="instructions">
+            <p><strong>Rules & Guidelines:</strong></p>
+            <ul>
+                <li>Ensure a stable internet connection.</li>
+                <li>Do not leave the exam window.</li>
+                <li>Enable your camera and microphone.</li>
+                <li>No external help is allowed.</li>
+            </ul>
+        </div>
+        <div class="system-check">
+            <p><strong>System Compatibility Check:</strong></p>
+            <button onclick="checkSystem()">Run System Check</button>
+            <p id="checkResult"></p>
+        </div>
+        <!-- Link to Exam Start Page -->
+        <a href="{{ url_for('exam_interface', exam_id=exam_id) }}" class="btn secondary">Proceed to Exam</a>
+
+
+    </div>
+
+    <script>
+        function checkSystem() {
+            let result = "All systems are compatible!"; // Placeholder result
+            document.getElementById("checkResult").innerText = result;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Report</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #eef1f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.15);
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        h2 {
+            font-size: 28px;
+            color: #1c3d56;
+            margin-bottom: 20px;
+        }
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .report-table th, .report-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        .report-table th {
+            background-color: #1c3d56;
+            color: white;
+        }
+        .report-table tr:nth-child(even) {
+            background-color: #f4f4f4;
+        }
+        .report-table tr:hover {
+            background-color: #e0e8f0;
+        }
+        .no-data {
+            color: red;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 16px;
+            transition: 0.3s ease-in-out;
+        }
+        .back-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Student Performance Report</h2>
+
+        {% if performance_data %}
+        <table class="report-table">
+            <tr>
+                <th>Exam</th>
+                <th>Score</th>
+                <th>Date</th>
+            </tr>
+            {% for record in performance_data %}
+            <tr>
+                <td>{{ record.exam_name }}</td>
+                <td>{{ record.score }}%</td>
+                <td>{{ record.date_taken }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="no-data">No performance data available.</p>
+        {% endif %}
+
+        <a href="{{ url_for('student_dashboard') }}" class="back-btn">Back to Dashboard</a>
+    </div>
+</body>
+</html>

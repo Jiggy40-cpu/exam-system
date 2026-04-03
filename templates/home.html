@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamPro - Secure Virtual Examinations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Color System - Consistent throughout */
+        :root {
+            --primary-dark: #1c3d56;
+            --primary-light: #2c8bc5;
+            --accent-red: #ff6b6b;
+            --accent-red-hover: #e05252;
+            --bg-light: #eef1f6;
+            --bg-white: #ffffff;
+            --text-dark: #333;
+            --text-light: #666;
+            --shadow-sm: 0px 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0px 4px 12px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0px 8px 24px rgba(0, 0, 0, 0.15);
+            --border-radius: 12px;
+            --transition: 0.3s ease-in-out;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Typography System */
+        h1, h2, h3 {
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            margin-bottom: 40px;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+            border-radius: 0 0 var(--border-radius) 0;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hero h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        .hero p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Buttons - Unified Style */
+        .cta-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background-color: var(--accent-red);
+            color: white;
+            text-decoration: none;
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: var(--border-radius);
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition);
+            box-shadow: var(--shadow-md);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cta-btn:hover {
+            background-color: var(--accent-red-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .cta-btn:active {
+            transform: translateY(0);
+        }
+
+        .cta-btn.secondary {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            backdrop-filter: blur(10px);
+        }
+
+        .cta-btn.secondary:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            border-color: white;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 60px auto;
+        }
+
+        .features h2 {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .feature-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-item {
+            background-color: var(--bg-white);
+            padding: 32px 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition);
+            border-top: 4px solid var(--primary-light);
+            text-align: center;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-top-color: var(--accent-red);
+        }
+
+        .feature-item h3 {
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+        }
+
+        .feature-item p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary-dark);
+            color: white;
+            padding: 32px 20px;
+            text-align: center;
+            margin-top: 80px;
+            box-shadow: 0px -4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .footer p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.95rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+
+            .hero {
+                padding: 60px 20px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .cta-btn {
+                width: 100%;
+            }
+
+            .features {
+                padding: 60px 20px;
+            }
+
+            .feature-item {
+                padding: 24px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .feature-items {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <h1>Take Exams Anywhere, Anytime with Confidence</h1>
+        <p>Secure, AI-powered proctoring for a cheat-free examination experience.</p>
+        <div class="cta-buttons">
+            <a href="{{ url_for('login') }}" class="cta-btn">LOGIN</a>
+            <a href="{{ url_for('uregister') }}" class="cta-btn secondary">REGISTER</a>
+        </div>
+    </header>
+
+    <!-- Features Section -->
+    <section class="features">
+        <h2>Why Choose ExamPro?</h2>
+        <div class="feature-items">
+            <div class="feature-item">
+                <h3>Real-Time Proctoring</h3>
+                <p>Live monitoring with AI and human oversight ensures fair exams.</p>
+            </div>
+            <div class="feature-item">
+                <h3>Advanced Authentication</h3>
+                <p>Facial recognition during registration and login guarantees security.</p>
+            </div>
+            <div class="feature-item">
+                <h3>AI-Powered Cheating Detection</h3>
+                <p>Detects suspicious behavior to maintain exam integrity.</p>
+            </div>
+            <div class="feature-item">
+                <h3>Multi-Device Support</h3>
+                <p>Optimized for laptops, tablets, and smartphones.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <p>&copy; 2025 ExamPro - Secure Virtual Examination System</p>
+    </footer>
+
+</body>
+</html>

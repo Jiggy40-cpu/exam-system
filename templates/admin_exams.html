@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Exams</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #e0f2ff; /* Light blue background */
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        h2 {
+            color: #0056b3; /* Dark blue */
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #007bff; /* Primary blue */
+            color: white;
+        }
+        button {
+            padding: 8px 12px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .edit-btn {
+            background: #ffc107;
+            color: black;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        .edit-btn:hover {
+            background: #e0a800;
+        }
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        a {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 15px;
+            background-color: #007bff; /* Primary blue */
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        a:hover {
+            background-color: #0056b3; /* Darker blue */
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Manage Exams</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Date</th>
+                <th>Time Limit</th>
+                <th>Proctoring</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="examTable">
+            <!-- Exams will be loaded here -->
+        </tbody>
+    </table>
+    <a href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+</div>
+<script>
+    function fetchExams() {
+        fetch('/api/get_exams')
+            .then(response => response.json())
+            .then(data => {
+                const tableBody = document.getElementById('examTable');
+                tableBody.innerHTML = ''; 
+                data.exams.forEach(exam => {
+                    const row = `
+                        <tr>
+                            <td>${exam.title}</td>
+                            <td>${exam.date}</td>
+                            <td>${exam.time_limit} min</td>
+                            <td>${exam.proctoring}</td>
+                            <td>
+                                <button class="edit-btn" onclick="editExam(${exam.id})">Edit</button>
+                                <button class="delete-btn" onclick="deleteExam(${exam.id})">Delete</button>
+                                <button class="edit-question-btn" onclick="editQuestion(${exam.id})">Edit Questions</button>
+                            </td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += row;
+                });
+            });
+    }
+
+    function deleteExam(examId) {
+        if (confirm("Are you sure you want to delete this exam?")) {
+            fetch(`/api/delete_exam/${examId}`, { method: 'DELETE' })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    fetchExams();
+                });
+        }
+    }
+
+    function editExam(examId) {
+        window.location.href = `/edit_exam/${examId}`;
+    }
+
+    function editQuestion(examId) {
+        window.location.href = `/edit_question/${examId}`;
+    }
+
+    fetchExams();
+</script>
+</body>
+</html>

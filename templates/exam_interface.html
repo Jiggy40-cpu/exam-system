@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Interface</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            text-align: center;
+        }
+        .camera-container {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 130px;
+            border: 2px solid #0056b3;
+            border-radius: 10px;
+            background-color: #000;
+            overflow: hidden;
+        }
+        #webcam {
+            width: 100%;
+            height: 100%;
+        }
+        .container {
+            background: #f0f8ff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+            width: 60%;
+            margin: 100px auto 50px auto;
+            border: 2px solid #0056b3;
+        }
+        h2 {
+            color: #0056b3;
+        }
+        .question {
+            text-align: left;
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .options label {
+            display: block;
+            margin: 5px 0;
+            color: #0056b3;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Responsive Webcam on Mobile */
+        @media screen and (max-width: 768px) {
+            .camera-container {
+                top: 5px;
+                width: 120px;
+                height: 100px;
+            }
+            .container {
+                width: 90%;
+                margin: 80px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="camera-container">
+        <video id="webcam" autoplay playsinline></video>
+        <canvas id="canvas" style="display: none;"></canvas>
+    </div>
+
+    <div class="container">
+        <p id="timerDisplay" style="font-size: 20px; font-weight: bold; color: red;"></p>
+        <h2>Online Exam</h2>
+        <p id="examTitle"></p>
+        <form id="exam-form">
+            <div id="examContainer"></div>
+            <button type="button" onclick="submitExam()">Submit Exam</button>
+        </form>
+    </div>
+
+    <script>
+        let STUDENT_ID, EXAM_ID;
+        let timeLeft, timerInterval;
+        let tabSwitchTimer;
+        let violationCount = 0;
+        const MAX_RETRIES = 3;
+        let retryCount = 0;
+
+        document.addEventListener("DOMContentLoaded", async function () {
+            try {
+                let userResponse = await fetch("/api/get_student_id");
+                let userData = await userResponse.json();
+
+                if (!userResponse.ok) throw new Error(userData.message || "Failed to get student ID");
+
+                STUDENT_ID = userData.student_id;
+                const urlParams = new URLSearchParams(window.location.search);
+                EXAM_ID = urlParams.get("exam_id");
+
+                if (!EXAM_ID || !STUDENT_ID) {
+                    alert("Missing exam or student ID! Redirecting...");
+                    window.location.href = "/dashboard";
+                    return;
+                }
+
+                fetchExamQuestions(EXAM_ID);
+                startVoiceProctoring();
+                startWebcam();
+                startRandomImageCapture(); // Start random image capture when the exam starts
+            } catch (error) {
+                alert("Error fetching student ID: " + error.message);
+                window.location.href = "/dashboard";
+            }
+        });
+
+        async function fetchExamQuestions(examId) {
+            try {
+                let response = await fetch(`/api/get_exam_questions?exam_id=${examId}`);
+                let contentType = response.headers.get("content-type");
+                if (!response.ok) throw new Error(response.statusText);
+
+                let data;
+                if (contentType && contentType.indexOf("application/json") !== -1) {
+                    data = await response.json();
+                } else {
+                    throw new Error("Expected JSON response");
+                }
+
+                document.getElementById("examTitle").innerText = "Exam ID: " + examId;
+                displayQuestions(data.questions);
+
+                if (data.duration && typeof data.duration === "number") {
+                    startExamTimer(data.duration);
+                } else {
+                    console.error("Exam duration not available.");
+                    alert("Exam duration is missing. Contact admin.");
+                }
+            } catch (error) {
+                alert("Error loading exam: " + error.message);
+                console.error(error);
+                window.location.href = "/dashboard";
+            }
+        }
+
+        function startExamTimer(duration) {
+            timeLeft = duration * 60;
+
+            function updateTimerUI() {
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                document.getElementById("timerDisplay").innerText = `Time Left: ${minutes}m ${seconds}s`;
+
+                if (timeLeft === 60) alert("⚠️ 1 minute remaining!");
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("⏳ Time is up! Submitting exam...");
+                    submitExam();
+                }
+
+                timeLeft--;
+            }
+
+            updateTimerUI();
+            timerInterval = setInterval(updateTimerUI, 1000);
+        }
+
+        function displayQuestions(questions) {
+            const examContainer = document.getElementById("examContainer");
+            examContainer.innerHTML = "";
+
+            questions.forEach((question, index) => {
+                let questionDiv = document.createElement("div");
+                questionDiv.classList.add("question");
+                questionDiv.setAttribute("data-question-id", question.id);
+
+                questionDiv.innerHTML = `
+                    <p><strong>Q${index + 1}: ${question.text}</strong></p>
+                    <div class="options">
+                        ${question.options.map(option => `
+                            <label>
+                                <input type="radio" name="question${question.id}" value="${option}">
+                                ${option}
+                            </label>
+                        `).join("")}
+                    </div>
+                `;
+
+                examContainer.appendChild(questionDiv);
+            });
+        }
+
+        async function submitExam() {
+            let answers = [];
+            document.querySelectorAll(".question").forEach(q => {
+                let selected = q.querySelector(`input[name="question${q.getAttribute("data-question-id")}"]:checked`);
+                answers.push({
+                    question_id: q.getAttribute("data-question-id"),
+                    answer: selected ? selected.value : null
+                });
+            });
+
+            fetch("/api/submit_exam", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ exam_id: EXAM_ID, student_id: STUDENT_ID, answers: answers })
+            }).then(response => {
+                return response.json().then(data => {
+                    if (!response.ok) {
+                        throw new Error(data.message || "Failed to submit exam");
+                    }
+                    return data;
+                });
+            }).then(data => {
+                alert(data.message);
+                window.location.href = `/exam_submission?exam_id=${EXAM_ID}`;
+            }).catch(error => {
+                alert("Error: " + error.message);
+            });
+        }
+
+        async function getExamSession() {
+            try {
+                const response = await fetch('/get-exam-session');
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error("Error fetching exam session:", error);
+                return null;
+            }
+        }
+
+        async function reportViolation(type, transcript = null) {
+            const sessionData = await getExamSession();
+            if (!sessionData.exam_id || !sessionData.student_id) {
+                alert("Error fetching session data!");
+                return;
+            }
+
+            const violationData = {
+                exam_id: sessionData.exam_id,
+                student_id: sessionData.student_id,
+                violation_type: type,
+                transcript: transcript
+            };
+
+            try {
+                const response = await fetch('/report-violation', {
+                    method: 'POST',
+                    body: JSON.stringify(violationData),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    violationCount++;
+                    if (violationCount >= 3) {
+                        alert("Too many violations! You will be logged out.");
+
+                        const logoutResponse = await fetch('/logout', {
+                            method: 'GET',
+                            credentials: 'include'
+                        });
+
+                        if (logoutResponse.ok) {
+                            alert("You have been logged out successfully.");
+                            setTimeout(() => {
+                                window.location.href = "/login";
+                            }, 2000);
+                        } else {
+                            const errorText = await logoutResponse.text();
+                            console.error("Logout response error: ", errorText);
+                            alert("Error logging out: " + errorText);
+                        }
+                    }
+                } else {
+                    const errorText = await response.text();
+                    console.error("Violation response error: ", errorText);
+                    alert("Error reporting violation: " + errorText);
+                }
+            } catch (error) {
+                console.error("Error reporting violation: ", error);
+                alert("Error: " + error.message);
+            }
+        }
+
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) {
+                tabSwitchTimer = setTimeout(() => {
+                    console.log("Tab switching detected! Reporting violation.");
+                    alert("Tab switching detected! This will be reported.");
+                    reportViolation("Tab Switching");
+                }, 2000);
+            } else {
+                clearTimeout(tabSwitchTimer);
+            }
+        });
+
+        function handleFullscreenChange() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.mozFullScreenElement && !document.msFullscreenElement) {
+                setTimeout(() => {
+                    console.log("User exited fullscreen mode!");
+                    alert("You exited fullscreen mode! This will be reported.");
+                    reportViolation("Exited Fullscreen Mode");
+                }, 2000);
+            }
+        }
+
+        document.addEventListener("fullscreenchange", handleFullscreenChange);
+        document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+        document.addEventListener("mozfullscreenchange", handleFullscreenChange);
+        document.addEventListener("msfullscreenchange", handleFullscreenChange);
+
+        let violationsExceeded = false;
+
+        const autoLogoutInterval = setInterval(async () => {
+            if (violationsExceeded) return;
+
+            try {
+                const response = await fetch(`/check-violations/${STUDENT_ID}/${EXAM_ID}`);
+                if (!response.ok) throw new Error("Failed to fetch violations.");
+
+                const data = await response.json();
+
+                if (data.auto_logout) {
+                    violationsExceeded = true;
+                    clearInterval(autoLogoutInterval);
+
+                    alert("Too many violations! You will be logged out.");
+
+                    const logoutResponse = await fetch('/logout', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ student_id: STUDENT_ID })
+                    });
+
+                    const logoutData = await logoutResponse.json();
+                    if (logoutData.success) {
+                        alert("You have been logged out successfully.");
+                        setTimeout(() => {
+                            window.location.href = "/login";
+                        }, 2000);
+                    } else {
+                        alert("Error logging out.");
+                    }
+                }
+            } catch (error) {
+                console.error("Error checking violations:", error);
+            }
+        }, 10000);
+
+        async function startVoiceProctoring() {
+            try {
+                const response = await fetch('/start_voice_proctoring', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    console.log("Voice proctoring started successfully.");
+                } else {
+                    console.error("Failed to start voice proctoring:", data.message);
+                }
+            } catch (error) {
+                console.error("Error starting voice proctoring:", error);
+            }
+        }
+
+        var proctorSocket = io.connect('http://' + document.domain + ':' + location.port + '/proctor');
+
+        proctorSocket.on('violation_alert', function(data) {
+            alert(`Violation detected: ${data.violation_type}\nTranscript: ${data.transcript}`);
+        });
+
+        proctorSocket.on('student_logged_out', function(data) {
+            alert('You have been logged out due to multiple violations.');
+            window.location.href = '/login';
+        });
+
+        document.addEventListener('copy', (e) => {
+            e.preventDefault();
+            alert("Copying is disabled during the exam.");
+        });
+
+        document.addEventListener('cut', (e) => {
+            e.preventDefault();
+            alert("Cutting is disabled during the exam.");
+        });
+
+        document.addEventListener('paste', (e) => {
+            e.preventDefault();
+            alert("Pasting is disabled during the exam.");
+        });
+
+        async function startWebcam() {
+            try {
+                const constraints = {
+                    video: true
+                };
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                const videoElement = document.getElementById('webcam');
+                videoElement.srcObject = stream;
+            } catch (error) {
+                console.error("Error accessing webcam: ", error);
+                alert("Error accessing webcam: " + error.message);
+            }
+        }
+
+        async function verifyFace() {
+            const video = document.getElementById('webcam');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const faceData = canvas.toDataURL('image/png');
+
+            try {
+                const response = await fetch("/verify_face_during_exam", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ faceData: faceData })
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    alert(data.message);
+                }
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }
+
+        setInterval(verifyFace, 10000);
+
+        async function startRandomImageCapture() {
+            captureAndSendImage();
+            setTimeout(startRandomImageCapture, Math.floor(Math.random() * (15000 - 5000 + 1)) + 5000); // Random interval between 5 to 15 seconds
+        }
+
+        async function captureAndSendImage() {
+            const video = document.getElementById('webcam');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const imageData = canvas.toDataURL('image/png');
+
+            try {
+                const response = await fetch("/analyze_image", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ imageData: imageData })
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    alert(data.message);
+                    if (data.logout) {
+                        window.location.href = "/login";
+                    }
+                }
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }
+    </script>
+
+</body>
+</html>

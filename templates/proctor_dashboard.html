@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proctoring Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #eef1f6;
+            color: #333;
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0px 12px 30px rgba(0, 0, 0, 0.1);
+            max-width: 1200px;
+            width: 100%;
+            height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            color: #1c3d56;
+            margin-bottom: 20px;
+        }
+
+        .video-feed {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        video {
+            width: 220px;
+            height: 160px;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        .alerts {
+            flex: 1;
+            overflow-y: auto;
+            background: #2c8bc5;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #000;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert {
+            background: #ff6b6b;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button {
+            background-color: #2c8bc5;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        button.warn {
+            background-color: #ff6b6b;
+        }
+
+        button:hover {
+            background-color: #1c3d56;
+            transform: scale(1.05);
+        }
+
+        button.warn:hover {
+            background-color: #e05252;
+            transform: scale(1.05);
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #2c8bc5;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .video-feed {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Proctoring Dashboard</h2>
+        <div class="video-feed" id="video-feed">
+            <!-- Student video streams will be dynamically added here -->
+        </div>
+        <div class="alerts" id="violation-list">
+            {% for violation in violations %}
+            <div class="alert">
+                <strong>Violation Alert!</strong><br>
+                <b>Student ID:</b> {{ violation.student_id }} <br>
+                <b>Exam ID:</b> {{ violation.exam_id }} <br>
+                <b>Violation Type:</b> {{ violation.violation_type }} <br>
+                <b>Transcript:</b> {{ violation.transcript }} <br>
+                {% if violation.screenshot %}
+                <img src="{{ url_for('static', filename=violation.screenshot) }}" alt="Screenshot" width="100">
+                {% else %}
+                No Screenshot
+                {% endif %}
+                <b>Violation Count:</b> {{ violation.violation_count }} <br>
+                <b>Timestamp:</b> {{ violation.timestamp }}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="controls">
+            <button class="warn" onclick="warnStudent()">Warn Student</button>
+            <button onclick="pauseExam()">Pause Exam</button>
+            <button onclick="terminateExam()">Terminate Exam</button>
+        </div>
+        <a href="{{ url_for('proctoring_violation_report') }}">Violation Report</a>
+    </div>
+</body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+<script>
+    const socket = io();
+    let violations = {};
+
+    // ✅ Listen for real-time violations from students
+    socket.on("proctor_notification", function (data) {
+        let notificationArea = document.querySelector(".alerts");
+
+        // Create a new alert message
+        let alertDiv = document.createElement("div");
+        alertDiv.classList.add("alert", "alert-danger");
+        alertDiv.innerHTML = `
+            <strong>Violation Alert!</strong><br>
+            <b>Student ID:</b> ${data.student_id} <br>
+            <b>Exam ID:</b> ${data.exam_id} <br>
+            <b>Message:</b> ${data.message}
+        `;
+
+        // Append to the proctor alert section
+        notificationArea.prepend(alertDiv);
+
+        // Auto-remove after 10 seconds
+        setTimeout(() => alertDiv.remove(), 10000);
+    });
+
+    // ✅ AI-based violation detection
+    socket.on('violation_alert', function(data) {
+        let alertBox = document.querySelector('.alerts');
+        alertBox.innerHTML = `<p><strong>AI Alerts:</strong> ${data.violation_type} detected for Student ${data.student_id}</p>`;
+
+        let studentId = data.student_id;
+        violations[studentId] = (violations[studentId] || 0) + 1;
+
+        // Send violation to database
+        fetch('/log_violation', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                student_id: studentId,
+                exam_id: data.exam_id,
+                violation_type: data.violation_type,
+                transcript: data.transcript || ""  // Send transcript if available
+            })
+        })
+        .then(response => response.json())
+        .then(result => console.log(result));
+
+        if (violations[studentId] >= 3) {
+            alert(`🚨 Student ${studentId} exceeded violations! Auto-submitting exam...`);
+            socket.emit('terminate_exam', { student_id: studentId });
+        }
+
+        // Add the violation to the list
+        let violationList = document.getElementById('violation-list');
+        let violationDiv = document.createElement('div');
+        violationDiv.classList.add('alert');
+        violationDiv.innerHTML = `
+            <strong>Violation Alert!</strong><br>
+            <b>Student ID:</b> ${data.student_id} <br>
+            <b>Exam ID:</b> ${data.exam_id} <br>
+            <b>Violation Type:</b> ${data.violation_type} <br>
+            <b>Transcript:</b> ${data.transcript ? data.transcript : 'No transcript available'} <br>
+            ${data.screenshot ? `<img src="${data.screenshot}" alt="Screenshot" width="100">` : 'No Screenshot'} <br>
+            <b>Violation Count:</b> ${violations[studentId]} <br>
+            <b>Timestamp:</b> ${new Date().toLocaleString()}
+        `;
+        violationList.prepend(violationDiv);
+    });
+
+    // ✅ Controls: Warn, Pause, Terminate
+    function warnStudent() {
+        socket.emit('warn_student', { student_id: 2 });
+    }
+
+    function pauseExam() {
+        socket.emit('pause_exam');
+    }
+
+    function terminateExam() {
+        socket.emit('terminate_exam');
+    }
+
+    // ✅ WebRTC Video Streaming for Multiple Students
+    socket.on('student_video', function(data) {
+        let videoContainer = document.getElementById('video-feed');
+        let video = document.createElement('video');
+        
+        let stream = new MediaStream();
+        data.stream.forEach(track => stream.addTrack(track));
+        
+        video.srcObject = stream;
+        video.autoplay = true;
+        video.controls = false;
+        videoContainer.appendChild(video);
+    });
+</script>
+</html>

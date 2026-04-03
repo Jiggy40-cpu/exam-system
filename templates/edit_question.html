@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Exam Questions</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            color: #0056b3;
+        }
+        .container {
+            margin: 20px auto;
+            padding: 20px;
+            background: #f0f8ff;
+            border-radius: 12px;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+            width: 80%;
+            border: 2px solid #0056b3;
+        }
+        h2 {
+            color: #0056b3;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: white;
+        }
+        th, td {
+            border: 1px solid #0056b3;
+            padding: 10px;
+            text-align: center;
+            color: #0056b3;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+        input {
+            width: 90%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #0056b3;
+            background-color: #f0f8ff;
+            color: #0056b3;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 7px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .success-message {
+            display: none;
+            background-color: #28a745;
+            color: white;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Edit Questions</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Question</th>
+                    <th>Options (comma-separated)</th>
+                    <th>Correct Answer</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="questionsTableBody"></tbody>
+        </table>
+        <a class="back-link" href="/view_exams">Back to Exams</a>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Extract the exam_id from the URL path
+            const pathSegments = window.location.pathname.split('/');
+            const examId = pathSegments[pathSegments.length - 1]; // Assuming exam_id is the last segment
+
+            console.log("Extracted Exam ID:", examId); // Debugging
+
+            if (!examId) {
+                alert("Error: Exam ID is missing!");
+                window.location.href = "/view_exams";  // FIXED: Direct URL instead of Flask's url_for
+                return;
+            }
+            
+            function fetchQuestions() {
+                fetch(`/api/get_exam_questions?exam_id=${examId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const tableBody = document.getElementById("questionsTableBody");
+                            tableBody.innerHTML = "";
+
+                            data.questions.forEach(question => {
+                                const optionsText = Array.isArray(question.options) ? question.options.join(', ') : question.options;
+                                
+                                const row = document.createElement("tr");
+                                row.innerHTML = `
+                                    <td>${question.id}</td>
+                                    <td><input type="text" value="${question.text}" id="q_${question.id}"></td>
+                                    <td><input type="text" value="${optionsText}" id="o_${question.id}"></td>
+                                    <td><input type="text" value="${question.correct_answer}" id="a_${question.id}"></td>
+                                    <td>
+                                        <button onclick="updateQuestion(${question.id})">Save</button>
+                                    </td>
+                                `;
+                                tableBody.appendChild(row);
+                            });
+                        } else {
+                            alert("Failed to fetch questions: " + data.message);
+                        }
+                    })
+                    .catch(error => console.error("Error fetching questions:", error));
+            }
+            
+            function updateQuestion(questionId) {
+                const optionsValue = document.getElementById(`o_${questionId}`).value;
+                const updatedQuestion = {
+                    text: document.getElementById(`q_${questionId}`).value,
+                    options: optionsValue ? optionsValue.split(',').map(opt => opt.trim()) : [],  // FIXED: Handle empty input
+                    correct_answer: document.getElementById(`a_${questionId}`).value
+                };
+
+                fetch(`/api/update_question/${questionId}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(updatedQuestion)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                })
+                .catch(error => console.error("Error updating question:", error));
+            }
+
+            fetchQuestions();
+        });
+    </script>
+
+</body>
+</html>

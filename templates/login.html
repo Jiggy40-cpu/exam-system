@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamPro - Login</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Color System - Consistent with entire app */
+        :root {
+            --primary-dark: #1c3d56;
+            --primary-light: #2c8bc5;
+            --accent-red: #ff6b6b;
+            --accent-red-hover: #e05252;
+            --bg-light: #eef1f6;
+            --bg-white: #ffffff;
+            --text-dark: #333;
+            --text-light: #666;
+            --border-color: #ddd;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --shadow-sm: 0px 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0px 4px 12px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0px 8px 24px rgba(0, 0, 0, 0.15);
+            --border-radius: 12px;
+            --transition: 0.3s ease-in-out;
+            --focus-color: #2c8bc5;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Main Container */
+        .container {
+            background: var(--bg-white);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 450px;
+            animation: slideUp 0.4s ease-in-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Typography */
+        h2 {
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        /* Form Inputs */
+        input,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            outline: none;
+            transition: all var(--transition);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        input::placeholder {
+            color: #999;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--focus-color);
+            box-shadow: 0 0 0 3px rgba(44, 139, 197, 0.1);
+            background: rgba(44, 139, 197, 0.02);
+        }
+
+        /* Buttons */
+        button {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            outline: none;
+            margin-top: 12px;
+        }
+
+        #loginButton {
+            background: var(--accent-red);
+            color: white;
+            box-shadow: var(--shadow-md);
+            margin-top: 24px;
+            font-size: 1rem;
+            padding: 14px;
+        }
+
+        #loginButton:hover {
+            background: var(--accent-red-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        #loginButton:active {
+            transform: translateY(0);
+        }
+
+        #loginButton:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secondary-btn {
+            background: var(--primary-light);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .secondary-btn:hover {
+            background: #2375a8;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .secondary-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 24px 0;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .divider span {
+            padding: 0 10px;
+            font-weight: 500;
+        }
+
+        /* Face Authentication Section */
+        .face-auth {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid var(--border-color);
+        }
+
+        .face-auth h3 {
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        #video {
+            width: 100%;
+            height: auto;
+            max-height: 200px;
+            border-radius: 8px;
+            background: #000;
+            object-fit: cover;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group button {
+            flex: 1;
+            margin: 0;
+            font-size: 0.85rem;
+            padding: 10px;
+        }
+
+        #capture {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        #capture:hover {
+            background: #2375a8;
+        }
+
+        #restartWebcam {
+            background: #6c757d;
+            color: white;
+        }
+
+        #restartWebcam:hover {
+            background: #5a6268;
+        }
+
+        #faceMessage {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            min-height: 20px;
+        }
+
+        #faceMessage.success {
+            color: var(--success-color);
+        }
+
+        #faceMessage.error {
+            color: var(--error-color);
+        }
+
+        /* Forgot Password Link */
+        .forgot-password {
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .forgot-password a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color var(--transition);
+        }
+
+        .forgot-password a:hover {
+            color: var(--accent-red);
+            text-decoration: underline;
+        }
+
+        /* Sign Up Link */
+        .signup-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .signup-link a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color var(--transition);
+        }
+
+        .signup-link a:hover {
+            color: var(--accent-red);
+        }
+
+        /* Message States */
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            input,
+            select,
+            button {
+                padding: 11px 12px;
+                font-size: 0.9rem;
+            }
+
+            #video {
+                max-height: 150px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Sign in to access ExamPro</p>
+
+        <form id="loginForm">
+            <!-- Email -->
+            <label for="email">Email Address</label>
+            <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                placeholder="Enter your email" 
+                required
+                autocomplete="email"
+            >
+
+            <!-- Password -->
+            <label for="password">Password</label>
+            <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                placeholder="Enter your password" 
+                required
+                autocomplete="current-password"
+            >
+
+            <!-- Login Button -->
+            <button type="button" id="loginButton">Sign In</button>
+        </form>
+
+        <!-- Forgot Password -->
+        <div class="forgot-password">
+            <a href="{{ url_for('forgot_password') }}">Forgot your password?</a>
+        </div>
+
+        <!-- Divider -->
+        <div class="divider">
+            <span>Or continue with</span>
+        </div>
+
+        <!-- Face Authentication Section -->
+        <div class="face-auth">
+            <h3>🔐 Facial Recognition</h3>
+            <video id="video" autoplay playsinline></video>
+            
+            <div class="button-group">
+                <button type="button" id="capture" class="secondary-btn">📸 Capture</button>
+                <button type="button" id="restartWebcam" class="secondary-btn">🔄 Restart</button>
+            </div>
+            
+            <canvas id="canvas" style="display:none;"></canvas>
+            <p id="faceMessage"></p>
+        </div>
+
+        <!-- Message -->
+        <div id="message" class="message"></div>
+
+        <!-- Sign Up Link -->
+        <p class="signup-link">
+            Don't have an account? <a href="{{ url_for('uregister') }}">Create one now</a>
+        </p>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const loginButton = document.getElementById("loginButton");
+            const captureButton = document.getElementById("capture");
+            const restartButton = document.getElementById("restartWebcam");
+            const video = document.getElementById("video");
+            const canvas = document.getElementById("canvas");
+            const faceMessage = document.getElementById("faceMessage");
+            const messageElement = document.getElementById("message");
+
+            let faceData = "";
+            let stream = null;
+
+            // Start webcam
+            async function startWebcam() {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: "user" } 
+                    });
+                    video.srcObject = stream;
+                    faceMessage.textContent = "";
+                    faceMessage.classList.remove("success", "error");
+                } catch (err) {
+                    console.error("Error accessing webcam: ", err);
+                    faceMessage.textContent = "⚠️ Webcam access denied. Facial recognition unavailable.";
+                    faceMessage.classList.add("error");
+                    captureButton.disabled = true;
+                }
+            }
+
+            // Initialize webcam on load
+            startWebcam();
+
+            // Capture face
+            captureButton.addEventListener("click", function (e) {
+                e.preventDefault();
+                
+                if (!stream) {
+                    faceMessage.textContent = "❌ Webcam is not active!";
+                    faceMessage.classList.add("error");
+                    return;
+                }
+
+                try {
+                    const context = canvas.getContext("2d");
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    faceData = canvas.toDataURL("image/png").split(",")[1];
+
+                    faceMessage.textContent = "✅ Face captured successfully!";
+                    faceMessage.classList.remove("error");
+                    faceMessage.classList.add("success");
+
+                    // Stop webcam after capture
+                    stream.getTracks().forEach(track => track.stop());
+                } catch (error) {
+                    console.error("Error capturing face:", error);
+                    faceMessage.textContent = "❌ Error capturing face. Try again.";
+                    faceMessage.classList.add("error");
+                }
+            });
+
+            // Restart webcam
+            restartButton.addEventListener("click", function (e) {
+                e.preventDefault();
+                faceData = "";
+                faceMessage.textContent = "";
+                faceMessage.classList.remove("success", "error");
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                startWebcam();
+            });
+
+            // Login process
+            loginButton.addEventListener("click", async function () {
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value;
+
+                // Validation
+                if (!email || !password) {
+                    showMessage("❌ Please enter email and password.", "error");
+                    return;
+                }
+
+                if (!email.includes("@")) {
+                    showMessage("❌ Please enter a valid email address.", "error");
+                    return;
+                }
+
+                loginButton.disabled = true;
+                loginButton.textContent = "Signing in...";
+
+                try {
+                    const response = await fetch("/login", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({ email, password, faceData }),
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showMessage("✅ Login successful! Redirecting...", "success");
+                        const studentId = result.studentId;
+                        sessionStorage.setItem("studentId", studentId);
+                        
+                        setTimeout(() => {
+                            window.location.href = result.redirect_url;
+                        }, 1000);
+                    } else {
+                        showMessage("❌ " + (result.message || "Login failed. Please try again."), "error");
+                        loginButton.disabled = false;
+                        loginButton.textContent = "Sign In";
+                    }
+                } catch (error) {
+                    console.error("Error:", error);
+                    showMessage("❌ Something went wrong. Please try again.", "error");
+                    loginButton.disabled = false;
+                    loginButton.textContent = "Sign In";
+                }
+            });
+
+            // Helper function to show messages
+            function showMessage(text, type) {
+                messageElement.textContent = text;
+                messageElement.classList.add("show", type);
+                
+                if (type === "error") {
+                    setTimeout(() => {
+                        messageElement.classList.remove("show", type);
+                    }, 4000);
+                }
+            }
+
+            // Allow Enter key to submit
+            document.getElementById("password").addEventListener("keypress", function (e) {
+                if (e.key === "Enter") {
+                    loginButton.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

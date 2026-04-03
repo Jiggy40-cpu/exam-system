@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Creation</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #ffffff;
+    margin: 0;
+}
+.container {
+    background: #f0f8ff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+    width: 500px;
+    text-align: center;
+    border: 2px solid #0056b3;
+}
+h2 {
+    color: #0056b3;
+}
+.form-group {
+    text-align: left;
+    margin-bottom: 15px;
+}
+label {
+    font-weight: bold;
+    color: #0056b3;
+}
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #0056b3;
+    border-radius: 5px;
+    background-color: #f0f8ff;
+    color: #0056b3;
+}
+button {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+    font-weight: bold;
+}
+button:hover {
+    background-color: #0056b3;
+}
+.question-container {
+    margin-top: 20px;
+}
+.success-message {
+    display: none;
+    background-color: #28a745;
+    color: white;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+.error-message {
+    display: none;
+    background-color: #dc3545;
+    color: white;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Exam Creation</h2>
+        <form id="examForm">
+            <div class="form-group">
+                <label for="examTitle">Exam Title:</label>
+                <input type="text" id="examTitle" required>
+            </div>
+            <div class="form-group">
+                <label for="examDate">Exam Date:</label>
+                <input type="date" id="examDate" required>
+            </div>
+            <div class="form-group">
+                <label for="timeLimit">Time Limit (minutes):</label>
+                <input type="number" id="timeLimit" required>
+            </div>
+            <div class="form-group">
+                <label for="questionFile">Upload Questions File:</label>
+                <input type="file" id="questionFile" accept=".txt,.csv">
+            </div>
+            <div class="question-container" id="questionsContainer"></div>
+            <button type="button" id="addQuestion">Add Question</button>
+            <button type="submit">Create Exam</button>
+        </form>
+        <p class="success-message" id="successMessage">Exam created successfully!</p>
+        <p class="error-message" id="errorMessage">Failed to create exam. Try again.</p>
+    </div>
+
+    <script>
+       document.getElementById('addQuestion').addEventListener('click', function() {
+    const container = document.getElementById('questionsContainer');
+    const div = document.createElement('div');
+    div.classList.add('form-group');
+    div.innerHTML = `
+        <label>Question:</label>
+        <input type="text" class="question-text" required>
+        <label>Options (comma separated):</label>
+        <input type="text" class="question-options" required>
+        <label>Correct Answer:</label>
+        <input type="text" class="question-answer" required>
+    `;
+    container.appendChild(div);
+});
+
+document.getElementById('examForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    document.getElementById('successMessage').style.display = 'none';
+    document.getElementById('errorMessage').style.display = 'none';
+
+    const title = document.getElementById('examTitle').value.trim();
+    const date = document.getElementById('examDate').value;
+    const timeLimit = document.getElementById('timeLimit').value.trim();
+    const fileInput = document.getElementById('questionFile');
+
+    if (!title || !date || !timeLimit) {
+        document.getElementById('errorMessage').style.display = 'block';
+        return;
+    }
+
+    const questions = [];
+    document.querySelectorAll('.form-group').forEach(questionDiv => {
+        const questionText = questionDiv.querySelector('.question-text')?.value.trim();
+        const optionsText = questionDiv.querySelector('.question-options')?.value.trim();
+        const correctAnswer = questionDiv.querySelector('.question-answer')?.value.trim();
+
+        if (questionText && optionsText && correctAnswer) {
+            questions.push({
+                question_text: questionText,
+                question_type: "MCQ",
+                options: optionsText.split(',').map(opt => opt.trim()),
+                correct_answer: correctAnswer
+            });
+        }
+    });
+
+    let examData = { title, date, time_limit: parseInt(timeLimit), questions };
+
+    // ✅ File Upload Handling
+    if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(event) {
+            examData.file_content = event.target.result; // Send file content
+            sendExamData(examData);
+        };
+
+        reader.readAsText(file);
+    } else {
+        sendExamData(examData);
+    }
+});
+
+// ✅ Function to send exam data
+function sendExamData(examData) {
+    fetch('/api/create_exam', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(examData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('examForm').reset();
+            document.getElementById('questionsContainer').innerHTML = '';
+        } else {
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+    })
+    .catch(() => document.getElementById('errorMessage').style.display = 'block');
+}
+
+    </script>
+</body>
+</html>

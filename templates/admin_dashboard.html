@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background-color: #e0f2ff; /* Light blue background */
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    max-width: 800px;
+    margin: auto;
+    text-align: center;
+}
+
+h2 {
+    color: #0056b3; /* Dark blue */
+}
+
+.dashboard-content p {
+    background: #cce5ff; /* Soft blue */
+    padding: 12px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.navigation a {
+    display: inline-block;
+    padding: 10px 15px;
+    margin: 8px;
+    text-decoration: none;
+    background: #007bff; /* Primary blue */
+    color: white;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.navigation a:hover {
+    background: #0056b3; /* Darker blue for hover effect */
+}
+
+.btn.danger {
+    background: #dc3545; /* Red for logout */
+}
+
+.btn.danger:hover {
+    background: #b52b3a;
+}
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Admin Dashboard</h2>
+        <div class="dashboard-content">
+            <p><strong>Exam Management:</strong> <span class="icon">📅</span> <span id="exam-count">Loading...</span> upcoming exams</p>
+            <p><strong>System Analytics:</strong> <span class="icon">📊</span> <span id="pass-rate">Loading...</span> pass rate</p>
+            <p><strong>User Reports:</strong> <span class="icon">⚠️</span> <span id="issues-reported">Loading...</span> issues reported</p>
+        </div>
+
+        <div class="navigation">
+            <a href="{{ url_for('exam_creation') }}">Manage Exams</a>
+            <a href="{{ url_for('admin_analytics') }}">View Analytics</a>
+            <a href="{{ url_for('view_exams') }}" class="button">View Created Exams</a>
+            <a href="{{ url_for('proctoring_violation_report') }}">Violation Report</a>
+            <a href="/logout" class="btn danger">Logout</a>
+
+        </div>
+    </div>
+
+    <script>
+        // Fetch data dynamically from Flask API
+        function loadDashboardData() {
+            fetch('/api/get_exam_count')
+                .then(response => response.json())
+                .then(data => document.getElementById('exam-count').textContent = data.count);
+
+            fetch('/api/get_pass_rate')
+                .then(response => response.json())
+                .then(data => document.getElementById('pass-rate').textContent = data.rate + '%');
+
+            fetch('/api/get_issues_reported')
+                .then(response => response.json())
+                .then(data => document.getElementById('issues-reported').textContent = data.count);
+        }
+
+        window.onload = loadDashboardData;
+    </script>
+
+</body>
+</html>

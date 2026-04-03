@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Start</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #eef2f7; /* Light blue-gray background */
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+            width: 500px;
+            text-align: center;
+            border: 2px solid #007bff; /* Blue border */
+        }
+
+        h2 {
+            color: #007bff; /* Primary blue color */
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .verification {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .verification p {
+            font-size: 16px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        button {
+            background-color: #007bff; /* Blue button */
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 16px;
+            transition: 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3; /* Darker blue */
+        }
+
+        #facialResult, #environmentResult {
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        #facialResult.success, #environmentResult.success {
+            color: green;
+        }
+
+        #facialResult.error, #environmentResult.error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Exam Start</h2>
+
+        <!-- Facial Authentication -->
+        <div class="verification">
+            <p><strong>Facial Authentication:</strong></p>
+            <button onclick="startFacialRecognition()">Start Facial Authentication</button>
+            <p id="facialResult"></p>
+        </div>
+
+        <!-- Environment Check -->
+        <div class="verification">
+            <p><strong>Environment Check:</strong></p>
+            <button onclick="startEnvironmentCheck()">Run Camera & Audio Check</button>
+            <p id="environmentResult"></p>
+        </div>
+
+        <!-- Proceed to Exam -->
+        <button onclick="startExam()">Proceed to Exam</button>
+    </div>
+
+    <script>
+        // Function to check camera & microphone
+        function startEnvironmentCheck() {
+            let result = "Camera and microphone detected!"; // Placeholder result
+            document.getElementById("environmentResult").innerText = result;
+        }
+        
+        // Function to start the exam
+        function startExam() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const examId = urlParams.get("exam_id"); // Get exam ID from URL
+
+            if (!examId) {
+                alert("Exam ID is missing! Please try again.");
+                return;
+            }
+
+            // Redirect with exam ID
+            window.location.href = `/exam_instructions?exam_id=${examId}`;
+        }
+
+        // Function to handle facial recognition
+        function startFacialRecognition() {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    const video = document.createElement("video");
+                    video.srcObject = stream;
+                    video.play();
+
+                    setTimeout(() => {
+                        const canvas = document.createElement("canvas");
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        
+                        canvas.toBlob(blob => {
+                            const reader = new FileReader();
+                            reader.readAsDataURL(blob);
+                            reader.onloadend = function () {
+                                const base64Data = reader.result.split(",")[1];
+
+                                fetch("/api/exam_facial_auth", {
+                                    method: "POST",
+                                    headers: {
+                                        "Content-Type": "application/json"
+                                    },
+                                    body: JSON.stringify({ faceData: base64Data })
+                                })
+                                .then(response => response.json())
+                                .then(data => {
+                                    document.getElementById("facialResult").innerText = data.message;
+                                    if (data.success) {
+                                        document.getElementById("facialResult").style.color = "green";
+                                        
+                                        // ✅ FIX: Get exam_id from URL dynamically
+                                        const urlParams = new URLSearchParams(window.location.search);
+                                        const examId = urlParams.get("exam_id");
+
+                                        setTimeout(() => {
+                                            window.location.href = `/exam_instructions?exam_id=${examId}`;
+                                        }, 1000);
+                                    } else {
+                                        document.getElementById("facialResult").style.color = "red";
+                                    }
+                                })
+                                .catch(error => console.error("Error:", error));
+                            };
+                        });
+                    }, 2000);
+                })
+                .catch(error => {
+                    console.error("Error accessing webcam:", error);
+                    alert("Webcam access is required for facial authentication.");
+                });
+        }
+    </script>
+</body>
+</html>
